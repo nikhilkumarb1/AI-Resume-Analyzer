@@ -1,0 +1,30 @@
+Software Engineer (Python/Flask)
+
+About the Role:
+We are looking for a passionate Software Engineer to join our growing team. You will be responsible for building robust backend systems, designing RESTful APIs, and collaborating with cross-functional teams to deliver high-quality software.
+
+Key Responsibilities:
+- Design, develop, and maintain web applications using Python and Flask.
+- Write clean, maintainable, and efficient code.
+- Implement secure user authentication and data protection mechanisms.
+- Optimize application performance and scalability.
+- Work with relational databases like PostgreSQL, MySQL, or SQLite.
+- Participate in code reviews and agile development processes.
+
+Required Qualifications:
+- Bachelor's degree in Computer Science or a related field.
+- 2+ years of software development experience.
+- Strong proficiency in Python and web frameworks (Flask or Django).
+- Experience with frontend technologies (HTML, CSS, JavaScript).
+- Solid understanding of SQL and database schemas.
+- Familiarity with version control systems, primarily Git and GitHub.
+
+Bonus Skills:
+- Experience with containerization (Docker).
+- Knowledge of machine learning concepts (pandas, scikit-learn).
+- Understanding of CI/CD pipelines.
+
+Soft Skills:
+- Excellent problem-solving and critical thinking skills.
+- Strong communication and teamwork abilities.
+- Adaptability to fast-paced environments.

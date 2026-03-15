@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to AI Resume Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { margin: 0; padding: 0; display: block; }
+    </style>
+</head>
+<body>
+    <div class="landing-wrapper">
+        <nav class="landing-nav">
+            <h2><i class="fas fa-file-alt" style="color: var(--primary-color);"></i> AI Resume Analyzer</h2>
+            <div>
+                {% if session.get('user_id') %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-secondary" style="margin-right: 10px;">Login</a>
+                    <a href="{{ url_for('signup') }}" class="btn btn-primary">Sign Up Free</a>
+                {% endif %}
+            </div>
+        </nav>
+
+        <section class="hero-section">
+            <div class="hero-content">
+                <h1>Optimize Your Resume with AI</h1>
+                <p>Upload your resume, compare it against job descriptions, discover missing skills, and get actionable suggestions to land your dream job faster.</p>
+                {% if session.get('user_id') %}
+                    <a href="{{ url_for('upload') }}" class="btn btn-primary" style="font-size: 1.25rem; padding: 1rem 2rem;">Analyze Now</a>
+                {% else %}
+                    <a href="{{ url_for('signup') }}" class="btn btn-primary" style="font-size: 1.25rem; padding: 1rem 2rem;">Get Started</a>
+                {% endif %}
+                
+                <div style="margin-top: 3rem; display: flex; justify-content: center; gap: 2rem;">
+                    <div>
+                        <i class="fas fa-check-circle" style="color: var(--secondary-color); font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                        <h4 style="margin:0;">Instant Score</h4>
+                    </div>
+                    <div>
+                        <i class="fas fa-search" style="color: var(--primary-color); font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                        <h4 style="margin:0;">Skill Gap Analysis</h4>
+                    </div>
+                    <div>
+                        <i class="fas fa-briefcase" style="color: var(--warning-color); font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                        <h4 style="margin:0;">JD Matching</h4>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-4">
+    <h1>Dashboard Outline</h1>
+    <a href="{{ url_for('upload') }}" class="btn btn-primary"><i class="fas fa-plus"></i> New Analysis Form</a>
+</div>
+
+<div class="dashboard-grid">
+    <div class="stat-card border-left-primary">
+        <div>
+            <div class="stat-label">Total Resumes Analyzed</div>
+            <div class="stat-value" id="total-resumes">{{ history|length }}</div>
+        </div>
+        <i class="fas fa-file-alt fa-2x text-muted"></i>
+    </div>
+
+    <div class="stat-card border-left-success">
+        <div>
+            <div class="stat-label">Average Score Summary</div>
+            <div class="stat-value" id="avg-score">{{ avg_score }}/100</div>
+        </div>
+        <i class="fas fa-star fa-2x text-muted"></i>
+    </div>
+</div>
+
+<div class="grid-2">
+    <!-- Recent History Table -->
+    <div class="card">
+        <div class="card-header flex justify-between items-center">
+            <h3>Recent Analysis Log</h3>
+            <a href="{{ url_for('history') }}" style="font-size: 0.875rem;">View All Summary Detail</a>
+        </div>
+
+        {% if history %}
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>File Checkname</th>
+                        <th>Score Detail</th>
+                        <th>Category Check</th>
+                        <th>Date Valid</th>
+                        <th>Action Review</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in history[:5] %}
+                    <tr>
+                        <td>{{ item.filename }}</td>
+                        <td><strong>{{ item.score }}</strong></td>
+                        <td>
+                            {% if item.category == 'Excellent' %}
+                            <span class="badge badge-success">{{ item.category }}</span>
+                            {% elif item.category == 'Good' %}
+                            <span class="badge badge-primary">{{ item.category }}</span>
+                            {% elif item.category == 'Average' %}
+                            <span class="badge badge-warning">{{ item.category }}</span>
+                            {% else %}
+                            <span class="badge badge-danger">{{ item.category }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.analyzed_at.split(' ')[0] }}</td>
+                        <td>
+                            <a href="{{ url_for('result', analysis_id=item.id) }}" class="btn btn-secondary"
+                                style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">Summary Validation</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center" style="padding: 2rem 0;">
+            <i class="fas fa-folder-open text-muted fa-3x mb-4"></i>
+            <p>No History. Start by analyzing a resume!</p>
+            <a href="{{ url_for('upload') }}" class="btn btn-primary">Upload Check Resume Validator Check Test</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Charts -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Score Form Tracker Trend</h3>
+        </div>
+        <div style="position: relative; height: 300px; width: 100%;">
+            {% if history|length > 1 %}
+            <canvas id="scoreChart"></canvas>
+            {% else %}
+            <div class="flex items-center justify-center" style="height: 100%; color: var(--text-muted);">
+                <p>Not enough Tracker Trend Form Test Valid History data test Data Sample to show Graph Record trend
+                    Sample Check.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if history|length > 1 %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const historyData = JSON.parse('{{ history | map(attribute="score") | list | tojson | safe }}').reverse();
+        const datesData = JSON.parse('{{ history | map(attribute="analyzed_at") | list | tojson | safe }}').map(d => d.split(" ")[0]).reverse();
+
+    const ctx = document.getElementById('scoreChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: datesData,
+            datasets: [{
+                label: 'Resume Form Progress Score File Test Validation Line Detail Track Graph Outline Chart Detail Valid Record Check Overview Review Result Result Sample Information Summary Details Note Analysis Output Check Result Metric Index Review Record Report Record History Form Chart Report Graphic Output Summary Metric Data Visual View',
+                data: historyData,
+                borderColor: '#4f46e5',
+                backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+    });
+</script>
+{% endif %}
+{% endblock %}

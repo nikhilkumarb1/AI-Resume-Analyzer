@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-4">
+    <h1>Analysis Results</h1>
+    <a href="{{ url_for('jd_match') }}" class="btn btn-primary">Compare with JD</a>
+</div>
+
+<div class="grid-2">
+    <!-- Score Summary -->
+    <div class="card text-center">
+        <div class="card-header">
+            <h3>Resume Score</h3>
+        </div>
+        <div style="font-size: 4rem; font-weight: 800; color: var(--primary-color); margin: 1.5rem 0;">
+            {{ analysis.score }} <span style="font-size: 1.5rem; color: var(--text-muted);">/ 100</span>
+        </div>
+
+        <div>
+            {% if analysis.category == 'Excellent' %}
+            <span class="badge badge-success" style="font-size: 1.25rem; padding: 0.5rem 1rem;">{{ analysis.category
+                }}</span>
+            {% elif analysis.category == 'Good' %}
+            <span class="badge badge-primary" style="font-size: 1.25rem; padding: 0.5rem 1rem;">{{ analysis.category
+                }}</span>
+            {% elif analysis.category == 'Average' %}
+            <span class="badge badge-warning" style="font-size: 1.25rem; padding: 0.5rem 1rem;">{{ analysis.category
+                }}</span>
+            {% else %}
+            <span class="badge badge-danger" style="font-size: 1.25rem; padding: 0.5rem 1rem;">{{ analysis.category
+                }}</span>
+            {% endif %}
+        </div>
+
+        <div class="progress-container mt-4">
+            {% set bg_color = 'var(--danger-color)' %}
+            {% if analysis.score >= 80 %}
+                {% set bg_color = 'var(--success-color)' %}
+            {% elif analysis.score >= 60 %}
+                {% set bg_color = 'var(--primary-color)' %}
+            {% elif analysis.score >= 40 %}
+                {% set bg_color = 'var(--warning-color)' %}
+            {% endif %}
+            <div class="progress-bar" {{ ('style="width: ' ~ analysis.score ~ '%; background-color: ' ~ bg_color ~ ';"')|safe }}>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Suggestions -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-magic" style="color: var(--primary-color);"></i> AI Recommendations</h3>
+        </div>
+        {% if suggestions %}
+        <ul style="padding-left: 1.5rem;">
+            {% for suggestion in suggestions %}
+            <li style="margin-bottom: 0.75rem;">{{ suggestion }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>Your resume looks great! No critical suggestions.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Skills Analysis -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h3>Skills Analysis</h3>
+    </div>
+    <div class="grid-2 mt-4">
+        <div>
+            <h4 style="color: var(--success-color);"><i class="fas fa-check-circle"></i> Skills Found</h4>
+            <div class="tags">
+                {% if skills_found %}
+                {% for skill in skills_found %}
+                <span class="tag found">{{ skill }}</span>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted">No specific technical skills were detected.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div>
+            <h4 style="color: var(--danger-color);"><i class="fas fa-times-circle"></i> Missing Expected Skills</h4>
+            <div class="tags">
+                {% if skills_missing %}
+                {% for skill in skills_missing %}
+                <span class="tag missing">{{ skill }}</span>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted">You have all the expected skills for this role!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Extracted Text Preview -->
+<div class="card mt-4" style="background: #f9fafb;">
+    <div class="card-header flex justify-between items-center cursor-pointer"
+        onclick="document.getElementById('text-preview').classList.toggle('hidden')">
+        <h3>Extracted Text Preview</h3>
+        <i class="fas fa-chevron-down"></i>
+    </div>
+    <div id="text-preview"
+        style="display: none; white-space: pre-wrap; font-family: monospace; font-size: 0.875rem; padding: 1rem; background: #fff; border: 1px solid var(--border-color); border-radius: 4px; max-height: 300px; overflow-y: auto;">
+        {{ analysis.extracted_text }}</div>
+</div>
+
+<script>
+    document.querySelector('.cursor-pointer').addEventListener('click', function () {
+        const preview = document.getElementById('text-preview');
+        const icon = this.querySelector('i');
+        if (preview.style.display === 'none') {
+            preview.style.display = 'block';
+            icon.classList.replace('fa-chevron-down', 'fa-chevron-up');
+        } else {
+            preview.style.display = 'none';
+            icon.classList.replace('fa-chevron-up', 'fa-chevron-down');
+        }
+    });
+</script>
+<style>
+    .cursor-pointer {
+        cursor: pointer;
+    }
+
+    .cursor-pointer:hover {
+        background: #f3f4f6;
+    }
+</style>
+{% endblock %}

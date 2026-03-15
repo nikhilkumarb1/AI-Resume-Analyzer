@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-header">
+        <h2>Upload Your Resume</h2>
+        <p class="text-muted">Supported formats: PDF, DOCX</p>
+    </div>
+    
+    <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="job_role">Target Job Role</label>
+            <select name="job_role" id="job_role" class="form-control">
+                <option value="general">General (No specific role)</option>
+                <option value="python_developer">Python Developer</option>
+                <option value="data_analyst">Data Analyst</option>
+                <option value="full_stack_developer">Full Stack Developer</option>
+                <option value="ai_ml_intern">AI/ML Intern</option>
+            </select>
+            <small class="text-muted">We will compare your skills against the expectations for this role.</small>
+        </div>
+
+        <div class="form-group mt-4">
+            <label>Select Resume File</label>
+            <div class="upload-area" onclick="document.getElementById('resume-upload').click()">
+                <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                <h3 id="upload-text">Click to browse or drag and drop</h3>
+                <p class="text-muted" id="file-name-display">Maximum file size: 5MB</p>
+                <input type="file" id="resume-upload" name="resume" accept=".pdf,.docx,.doc" style="display: none;" required onchange="updateFileName(this)">
+            </div>
+        </div>
+
+        <div class="mt-4 flex justify-between items-center">
+            <button type="submit" class="btn btn-primary" id="analyze-btn">
+                <i class="fas fa-magic"></i> Analyze Resume
+            </button>
+            <div id="loading" style="display: none; color: var(--primary-color);">
+                <i class="fas fa-spinner fa-spin"></i> Analyzing... Please wait.
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    function updateFileName(input) {
+        const display = document.getElementById('file-name-display');
+        const text = document.getElementById('upload-text');
+        
+        if (input.files && input.files[0]) {
+            display.textContent = input.files[0].name;
+            display.style.color = 'var(--primary-color)';
+            display.style.fontWeight = 'bold';
+            text.textContent = 'File Selected';
+        }
+    }
+
+    document.querySelector('form').addEventListener('submit', function() {
+        document.getElementById('analyze-btn').style.display = 'none';
+        document.getElementById('loading').style.display = 'block';
+    });
+</script>
+{% endblock %}

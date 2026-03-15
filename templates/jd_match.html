@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-4">
+    <h1>Job Description Matcher</h1>
+    <a href="{{ url_for('upload') }}" class="btn btn-secondary">Upload New Resume</a>
+</div>
+
+<div class="grid-2">
+    <!-- Input Form -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-bullseye" style="color: var(--primary-color);"></i> Target a Specific Job</h3>
+        </div>
+
+        <form action="{{ url_for('jd_match') }}" method="POST">
+            <div class="form-group">
+                <label>Select Resume to Analyze</label>
+                <select name="analysis_id" class="form-control" required>
+                    {% if user_resumes %}
+                    {% for res in user_resumes %}
+                    <option value="{{ res.id }}" {% if latest_analysis and res.id==latest_analysis.id %}selected{% endif
+                        %}>
+                        {{ res.filename }} (Analyzed: {{ res.analyzed_at.split(' ')[0] }})
+                    </option>
+                    {% endfor %}
+                    {% else %}
+                    <option value="">No resumes found. Please upload one first.</option>
+                    {% endif %}
+                </select>
+            </div>
+
+            <div class="form-group mt-4">
+                <label>Paste Job Description (JD)</label>
+                <textarea name="jd_text" class="form-control" rows="10"
+                    placeholder="Paste the full job description here..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-4" {% if not user_resumes %}disabled{% endif %}>
+                <i class="fas fa-search"></i> Calculate Match
+            </button>
+        </form>
+    </div>
+
+    <!-- Match Results -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Match Results</h3>
+        </div>
+
+        {% if match_results %}
+        {% set score_class = 'text-danger' %}
+        {% set bg_class = 'bg-danger' %}
+        {% if match_results.percentage >= 70 %}
+        {% set score_class = 'text-success' %}
+        {% set bg_class = 'bg-success' %}
+        {% elif match_results.percentage >= 40 %}
+        {% set score_class = 'text-warning' %}
+        {% set bg_class = 'bg-warning' %}
+        {% endif %}
+        <div class="text-center mb-4">
+            <div class="{{ score_class }}" style="font-size: 4rem; font-weight: 800;">
+                {{ match_results.percentage }}%
+            </div>
+            <p class="text-muted">Keyword Match Score</p>
+
+            <div class="progress-container mt-2">
+                <div class="progress-bar {{ bg_class }}" {{
+                    ('style="width: ' ~ match_results.percentage ~ '%; background-color: ' ~ bg_color ~ '%;"')|safe }}>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h4 style="color: var(--success-color);"><i class="fas fa-check"></i> Matched Keywords</h4>
+            <div class="tags mt-2">
+                {% if match_results.matched %}
+                {% for word in match_results.matched[:15] %}
+                <span class="tag found">{{ word }}</span>
+                {% endfor %}
+                {% if match_results.matched|length > 15 %}
+                <span class="text-muted text-sm ml-2">+{{ match_results.matched|length - 15 }} more</span>
+                {% endif %}
+                {% else %}
+                <p class="text-muted">No significant keywords matched.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h4 style="color: var(--danger-color);"><i class="fas fa-times"></i> Missing Essential Keywords (Top limits)
+            </h4>
+            <div class="tags mt-2">
+                {% if match_results.missing %}
+                {% for word in match_results.missing %}
+                <span class="tag missing">{{ word }}</span>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted" style="color: var(--success-color);">You matched all extracted keywords!</p>
+                {% endif %}
+            </div>
+            <p class="text-muted mt-2" style="font-size: 0.875rem;">Suggestion: Try to naturally incorporate these
+                missing keywords into your resume experience sections if applicable.</p>
+        </div>
+
+        {% else %}
+        <div class="flex items-center justify-center"
+            style="height: 200px; flex-direction: column; color: var(--text-muted);">
+            <i class="fas fa-clipboard-list fa-3x mb-4"></i>
+            <p>Paste a JD and hit "Calculate Match" to see results.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

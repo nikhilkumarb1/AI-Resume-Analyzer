@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+    <h1>Admin Control Panel</h1>
+    <p class="text-muted">System Overview & User Management</p>
+</div>
+
+<div class="dashboard-grid">
+    <div class="stat-card border-left-primary">
+        <div>
+            <div class="stat-label">Total Users</div>
+            <div class="stat-value">{{ user_count }}</div>
+        </div>
+        <i class="fas fa-users fa-2x text-muted"></i>
+    </div>
+    
+    <div class="stat-card border-left-success">
+        <div>
+            <div class="stat-label">Total Resumes Processed</div>
+            <div class="stat-value">{{ resume_count }}</div>
+        </div>
+        <i class="fas fa-file-pdf fa-2x text-muted"></i>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h3>Registered Users</h3>
+    </div>
+    
+    {% if users %}
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Resumes Uploaded</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.res_count }}</td>
+                        <td>
+                            <form action="{{ url_for('delete_user', user_id=user.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this user and all their data? This cannot be undone.');">
+                                <button type="submit" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">
+                                    <i class="fas fa-trash"></i> Delete User
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-center text-muted" style="padding: 2rem;">No normal users registered yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
